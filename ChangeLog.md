@@ -9,6 +9,12 @@
 failures in the Android Emulator, and it may have affected other applications
 as well.
 
+2. Fixed a regression introduced by 3.1.3[1] whereby, when using the EGL back
+end or the EGL/X11 interposer with nVidia's proprietary drivers, applications
+that call `glXMake*Current()` or `eglMakeCurrent()` to bind and unbind an
+OpenGL context every time a frame is rendered experienced severe performance
+degradation.
+
 
 3.1.5
 =====

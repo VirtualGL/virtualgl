@@ -82,7 +82,6 @@ namespace faker
 						_eglMakeCurrent((EGLDisplay)dpy, (EGLSurface)olddraw,
 							(EGLSurface)oldread, (EGLContext)oldctx);
 						if(oldapi != EGL_NONE) _eglBindAPI(oldapi);
-						if(!oldctx) _eglReleaseThread();
 					}
 					else
 						backend::makeCurrent(dpy, olddraw, oldread, oldctx);
