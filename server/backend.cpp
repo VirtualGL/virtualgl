@@ -817,11 +817,7 @@ Bool makeCurrent(Display *dpy, GLXDrawable draw, GLXDrawable read,
 			setCurrentContextEGL(ctx);
 			setCurrentDrawableEGL(draw);
 			setCurrentReadDrawableEGL(read);
-			if(!ctx)
-			{
-				_eglReleaseThread();
-				return True;
-			}
+			if(!ctx) return True;
 
 			FakePbuffer *drawpb = NULL, *readpb = NULL;
 			drawpb = PBHASHEGL.find(draw);
