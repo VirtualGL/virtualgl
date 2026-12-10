@@ -201,15 +201,16 @@
 		the case with TurboVNC, TigerVNC, and RealVNC. \
 	|
 | MATLAB | R2025a and later | Linux \
-	| Set the ''VGL_CHROMEHACK'' environment variable to ''1'', then launch the \
-		application with \
+	| Set the ''VGL_CHROMEHACK'' environment variable to ''1'' and the \
+		''MW_CEF_STARTUP_OPTIONS'' environment variable to \
+		''"--in-process-gpu"'', then launch the application with \
 		{nl}{nl} \
 		{pcode: vglrun /usr/local/MATLAB/__version__/bin/matlab \\}{nl} \
 		''       -nosoftwareopengl'' \
 	| MATLAB R2025a and later use the Chromium Embedded Framework (CEF), so \
-		''VGL_CHROMEHACK'' is necessary to work around Chrome's X visual \
-		selection mechanism.  (Refer to the application recipe for Chrome v129 \
-		and later.) \
+		''VGL_CHROMEHACK'' and ''--in-process-gpu'' are necessary to work around \
+		Chrome's X visual selection mechanism.  (Refer to the application recipe \
+		for Chrome v129 and later.) \
 		{nl}{nl} \
 		When using nVidia's proprietary Vulkan driver, which does something \
 		VirtualGL-like in an X proxy environment, or when using an X proxy that \
