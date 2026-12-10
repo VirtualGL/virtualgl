@@ -1,6 +1,6 @@
 // Copyright (C)2004 Landmark Graphics Corporation
 // Copyright (C)2005, 2006 Sun Microsystems, Inc.
-// Copyright (C)2011, 2014, 2020-2021 D. R. Commander
+// Copyright (C)2011, 2014, 2020-2021, 2026 D. R. Commander
 //
 // This library is free software and may be redistributed and/or modified under
 // the terms of the wxWindows Library License, Version 3.1 or (at your option)
@@ -13,7 +13,7 @@
 // wxWindows Library License for more details.
 
 #include "Mutex.h"
-#ifndef _WIN32
+#if !defined(_WIN32) && !defined(__APPLE__)
 #include <string.h>
 #endif
 #include "Error.h"
@@ -215,10 +215,7 @@ Semaphore::Semaphore(long initialCount)
 
 	#elif defined(__APPLE__)
 
-	semName = tmpnam(0);
-	int oflag = O_CREAT | O_EXCL;
-	mode_t mode = 0644;
-	sem = sem_open(semName, oflag, mode, (unsigned int)initialCount);
+	sem = dispatch_semaphore_create(initialCount);
 
 	#else
 
@@ -236,11 +233,7 @@ Semaphore::~Semaphore(void)
 
 	#elif defined(__APPLE__)
 
-	int ret = 0, err = 0;
-	do
-	{
-		ret = sem_close(sem);  err = errno;  sem_post(sem);
-	} while(ret == -1 && err == EBUSY);
+	if(sem) dispatch_release(sem);
 
 	#else
 
@@ -263,12 +256,8 @@ void Semaphore::wait(void)
 
 	#elif defined(__APPLE__)
 
-	int err = 0;
-	do
-	{
-		err = sem_wait(sem);
-	} while(err < 0 && errno == EINTR);
-	if(err < 0) throw(UnixError("Semaphore::wait()"));
+	if(!sem) throw(Error("Semaphore::wait()", "Semaphore was not initialized"));
+	dispatch_semaphore_wait(sem, DISPATCH_TIME_FOREVER);
 
 	#else
 
@@ -293,16 +282,10 @@ bool Semaphore::tryWait()
 
 	#elif defined(__APPLE__)
 
-	int err = 0;
-	do
-	{
-		err = sem_trywait(sem);
-	} while(err < 0 && errno == EINTR);
-	if(err < 0)
-	{
-		if(errno == EAGAIN) return false;
-		else throw(UnixError("Semaphore::tryWait()"));
-	}
+	if(!sem)
+		throw(Error("Semaphore::tryWait()", "Semaphore was not initialized"));
+	if(dispatch_semaphore_wait(sem, DISPATCH_TIME_NOW))
+		return false;
 
 	#else
 
@@ -331,7 +314,8 @@ void Semaphore::post(void)
 
 	#elif defined(__APPLE__)
 
-	if(sem_post(sem) == -1) throw(UnixError("Semaphore::post()"));
+	if(!sem) throw(Error("Semaphore::post()", "Semaphore was not initialized"));
+	dispatch_semaphore_signal(sem);
 
 	#else
 
@@ -354,8 +338,11 @@ long Semaphore::getValue(void)
 
 	#elif defined(__APPLE__)
 
-	int count = 0;
-	sem_getvalue(sem, &count);
+	long count = 0;
+	// There is no equivalent of sem_getvalue() with Grand Central Dispatch
+	// semaphores, but fortunately the VirtualGL Client never calls
+	// Semaphore::getValue().
+	throw(Error("Semaphore::getValue()", "Not implemented on macOS"));
 
 	#else
 

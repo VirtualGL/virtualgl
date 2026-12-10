@@ -1,6 +1,6 @@
 // Copyright (C)2004 Landmark Graphics Corporation
 // Copyright (C)2005, 2006 Sun Microsystems, Inc.
-// Copyright (C)2011, 2014, 2021 D. R. Commander
+// Copyright (C)2011, 2014, 2021, 2026 D. R. Commander
 //
 // This library is free software and may be redistributed and/or modified under
 // the terms of the wxWindows Library License, Version 3.1 or (at your option)
@@ -19,7 +19,11 @@
 #include <windows.h>
 #else
 #include <pthread.h>
+#ifdef __APPLE__
+#include <dispatch/dispatch.h>
+#else
 #include <semaphore.h>
+#endif
 #endif
 
 
@@ -100,8 +104,7 @@ namespace util
 			#ifdef _WIN32
 			HANDLE sem;
 			#elif defined(__APPLE__)
-			char *semName;
-			sem_t *sem;
+			dispatch_semaphore_t sem;
 			#else
 			sem_t sem;
 			#endif
